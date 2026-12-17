@@ -10,16 +10,16 @@
 </p>
 
 <p align="center">
-  <a href="#codexlb-on-windows"><img alt="Set up CodexLB" src="https://img.shields.io/badge/Set_up_CodexLB-ffae57?style=for-the-badge" /></a>
-  <a href="#run-from-source"><img alt="Run from source" src="https://img.shields.io/badge/Run_from_source-30343c?style=for-the-badge&amp;logo=github&amp;logoColor=white" /></a>
-  <a href="#build-the-windows-installer"><img alt="Build for Windows" src="https://img.shields.io/badge/Build_for_Windows-30343c?style=for-the-badge" /></a>
+  <a href="#codexlb-on-windows"><img src="./docs/user/images/setup-codexlb.png" width="177" alt="Set up CodexLB" /></a>
+  <a href="#run-from-source"><img src="./docs/user/images/run-from-source.png" width="183" alt="Run from source" /></a>
+  <a href="#build-the-windows-installer"><img src="./docs/user/images/build-windows.png" width="194" alt="Build for Windows" /></a>
 </p>
 
 <p align="center">
-  <img src="./docs/user/images/codexlb-limits.svg" width="760" alt="Example CodexLB panel showing two accounts, reset times and average limits of 58% left for five hours and 38% left for the week." />
+  <img src="./docs/user/images/codexlb-limits.png" width="864" alt="CodexLB example with two Plus accounts, reset times and an average of 58% left in the five-hour window and 38% left for the week." />
 </p>
 
-Open **Usage → Limits → CodexLB** to check each account’s five-hour and weekly limits without leaving RasCode. **Total remaining** averages the percentages separately for each window. Only accounts reporting that window count, and each counts equally regardless of plan.
+Open **Usage → Limits → CodexLB** to see the limits each account reports and when they reset. **Total remaining** shows separate five-hour and weekly averages. Each account counts equally in the windows it reports.
 
 ## CodexLB on Windows
 
