@@ -1,4 +1,3 @@
-// The production icon, as GitHub shows the Rascode app, whatever this build's channel.
 import appIconUrl from "../../../../assets/prod/t3-black-web-apple-touch-180.png";
 
 export function T3AppIcon(props: { readonly className?: string }) {

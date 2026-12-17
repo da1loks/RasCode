@@ -16,9 +16,8 @@
   <path d="M-60 293C95 220 214 304 362 256S559 191 707 257" stroke="url(#veil)" stroke-width="146" fill="none" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M-60 306C113 252 223 298 367 272S553 242 707 280" stroke="url(#silk)" stroke-width="86" fill="none" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M-60 266C113 212 223 258 367 232S553 202 707 240" stroke="#F5F5F5" stroke-width="0.8" fill="none" opacity="0.42" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Official mark from apps/web/src/components/T3Wordmark.tsx. -->
-  <svg x="32" y="23" width="30" height="18" viewBox="34 32 61 64" fill="#303034">
-    <path d="M37 94V34H66C81 34 90 42 90 55C90 64 85 71 77 74L92 94H76L63 76H50V94H37ZM50 46V64H65C72 64 77 61 77 55C77 49 72 46 65 46H50Z"/>
+  <svg x="32" y="23" width="30" height="18" viewBox="21 20 58 60" fill="#303034">
+    <path d="M26 77V23H49C63 23 70 29 70 38C70 48 62 54 49 54H37V77H26ZM37 32V45H49C55 45 59 43 59 38C59 34 55 32 49 32H37ZM48 59H59L74 77H63L48 59Z"/>
   </svg>
   <text x="320" y="104" fill="#303034" font-family="Helvetica" font-size="23" font-weight="700" text-anchor="middle">Drag Rascode into Applications.</text>
   <path d="M270 204Q320 179 370 204M358 190L370 204L351 209" stroke="#505057" stroke-width="2.2" fill="none" opacity="1" stroke-linecap="round" stroke-linejoin="round"/>

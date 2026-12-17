@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="112" height="112" alt="RasCode logo" />
+</p>
+
 # RasCode
 
 RasCode is an unofficial fork of T3 Code built around **CodexLB integration**. Use Codex through your local CodexLB gateway and see all of its reported subscriptions in **Usage → Limits → CodexLB**. Each account shows color-coded five-hour and weekly limits and reset times when available. The summary averages the remaining percentages across the accounts that report each window. On Windows, RasCode can also start Docker Desktop and an existing `codex-lb` container when the app opens. [T3 Code](https://github.com/pingdotgg/t3code) · [CodexLB](https://github.com/Soju06/codex-lb)

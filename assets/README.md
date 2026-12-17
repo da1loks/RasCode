@@ -1,14 +1,16 @@
 # Brand icons
 
-The three Icon Composer projects are the source of truth for full application icons:
+The RasCode logo was designed in Figma. `prod/logo.svg` contains the brand artwork, `prod/black-universal-1024.png` contains the rounded application icon, and `prod/t3-black-windows.ico` contains the approved Windows sizes. The web favicon uses the smallest frames from that ICO.
+
+The three Icon Composer projects contain the layered artwork for native Apple builds:
 
 - `dev/app-icon.icon`
 - `nightly/app-icon.icon`
 - `prod/app-icon.icon`
 
-Each project uses `text.svg` for the T3 mark and `background.svg` when the background is a vector layer. Additional layers use semantic names that describe their role and placement.
+Each project uses `text.svg` for the Figma mark and `background.svg` when the background is a vector layer. Additional layers use semantic names that describe their role and placement.
 
-Run `vp run icons:export` from the repository root to regenerate the tracked iOS, Linux, Windows, and web assets. The development web exports are also copied to `apps/web/public` for the browser favicon, web app manifest icons, and splash screen. Run `vp run icons:check` to verify that the generated assets and public copies match their sources without changing files.
+`vp run icons:export` renders Icon Composer variants and rewrites the iOS, Linux, Windows, and web output files. Use the approved Figma PNG and ICO when updating the published RasCode branding. The development web assets also live in `apps/web/public` for the browser favicon, manifest, and splash screen.
 
 Exporting requires Icon Composer 2 or newer on macOS. The script selects the newest compatible exporter from Xcode or a standalone Icon Composer installation and pins design generation 26. Set `ICON_COMPOSER_TOOL` to the full path of `Icon Composer.app/Contents/Executables/ictool` to override automatic discovery.
 
@@ -47,8 +49,6 @@ Do not resize, composite, or otherwise post-process the exported PNGs.
 Verify every result is 1024×1024 and has the classic macOS safe area: an 824×824 opaque body inset 100px on every side, with only Icon Composer's native shadow extending beyond it.
 ```
 
-Do not edit the generated PNG or ICO files directly.
-
 ## Android launcher artwork
 
 Android masks the central 72dp of a 108dp adaptive canvas, so the Icon Composer exports cannot be
@@ -56,9 +56,8 @@ used directly: their rounded-square silhouette gets framed again and the wordmar
 Android artwork is instead rendered from the same Icon Composer SVG sources by
 `vp run icons:export:android`:
 
-- `apps/mobile/assets/android-icon-foreground.png` and `android-icon-mark.png`: the shared
-  transparent wordmark, sized to stay inside the safe zone for both the adaptive foreground and
-  Android's monochrome themed icon
+- `apps/mobile/assets/android-icon-foreground.png` and `android-icon-mark.png`: the color mark and
+  monochrome silhouette, sized to stay inside the Android adaptive icon's safe zone
 - `apps/mobile/assets/android-icon-background-dev.png` and `-nightly.png`: full-bleed variant
   artwork (blueprint grid and annotations; night sky and clouds). Production uses a solid color.
 
