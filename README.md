@@ -1,16 +1,39 @@
 <p align="center">
-  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="112" height="112" alt="RasCode logo" />
+  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="88" height="88" alt="RasCode logo" />
 </p>
 
-# RasCode
+<h1 align="center">RasCode</h1>
 
-RasCode is an unofficial fork of T3 Code built around **CodexLB integration**. Use Codex through your local CodexLB gateway and see all of its reported subscriptions in **Usage → Limits → CodexLB**. Each account shows color-coded five-hour and weekly limits and reset times when available. The summary averages the remaining percentages across the accounts that report each window. On Windows, RasCode can also start Docker Desktop and an existing `codex-lb` container when the app opens. [T3 Code](https://github.com/pingdotgg/t3code) · [CodexLB](https://github.com/Soju06/codex-lb)
+<p align="center">
+  <strong>Run coding agents and track every CodexLB subscription in one place.</strong><br />
+  A <a href="https://github.com/pingdotgg/t3code">T3 Code</a> fork with built-in <a href="https://github.com/Soju06/codex-lb">CodexLB</a> limits and automatic Docker startup on Windows.
+</p>
 
-## Quick setup with CodexLB on Windows
+<p align="center">
+  <a href="#codexlb-on-windows"><img alt="Set up CodexLB" src="https://img.shields.io/badge/Set_up_CodexLB-ffae57?style=for-the-badge" /></a>
+  <a href="#run-from-source"><img alt="Run from source" src="https://img.shields.io/badge/Run_from_source-30343c?style=for-the-badge&amp;logo=github&amp;logoColor=white" /></a>
+  <a href="#build-the-windows-installer"><img alt="Build for Windows" src="https://img.shields.io/badge/Build_for_Windows-30343c?style=for-the-badge" /></a>
+</p>
 
-### 1. Start CodexLB and add your accounts
+<p align="center">
+  <img src="./docs/user/images/codexlb-limits.svg" width="760" alt="Example CodexLB panel showing two accounts, reset times and average limits of 58% left for five hours and 38% left for the week." />
+</p>
 
-Start Docker Desktop in Linux container mode. If `codex-lb` already exists, keep its data volume and run `docker --context desktop-linux start codex-lb` if it is stopped. For a first install, run this in PowerShell. The dashboard is local to this PC and its ports are bound to `127.0.0.1`. [CodexLB Docker guide](https://soju06.github.io/codex-lb/deployment/docker/)
+Open **Usage → Limits → CodexLB** to check each account’s five-hour and weekly limits without leaving RasCode. **Total remaining** averages the percentages separately for each window. Only accounts reporting that window count, and each counts equally regardless of plan.
+
+## CodexLB on Windows
+
+Use [RasCode Desktop from source](#run-from-source) or a [Windows build](#build-the-windows-installer). Start [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) in Linux container mode.
+
+> [!TIP]
+> **Already using CodexLB?** Keep your container and its data volume. If it’s stopped, run `docker --context desktop-linux start codex-lb`. Then [check your limits](#2-check-your-limits). You can keep your current Codex configuration.
+
+### 1. Start CodexLB
+
+> [!WARNING]
+> This setup disables [dashboard authentication](https://soju06.github.io/codex-lb/authentication/). Anyone who can reach the dashboard has admin access. Use it only on a trusted personal machine. Keep both ports bound to `127.0.0.1` and never forward them to a network.
+
+For a first install, run this once in PowerShell.
 
 ```powershell
 docker --context desktop-linux run --detach --name codex-lb `
@@ -20,71 +43,84 @@ docker --context desktop-linux run --detach --name codex-lb `
   ghcr.io/soju06/codex-lb:latest
 ```
 
-Open `http://127.0.0.1:2455`, choose **Add account**, and sign in to each ChatGPT account you want CodexLB to use. The named Docker volume stores the accounts across container restarts. On later launches, RasCode Desktop can start the existing container automatically. [CodexLB getting started](https://soju06.github.io/codex-lb/getting-started/)
+Open [the local dashboard](http://127.0.0.1:2455), choose **Add account** and sign in to each account you want to use. The [Docker volume](https://soju06.github.io/codex-lb/deployment/docker/) keeps your accounts across restarts.
 
-### 2. Route Codex chats through CodexLB
+On later launches, RasCode Desktop can start Docker Desktop and the existing `codex-lb` container in the `desktop-linux` context.
 
-In the CodexLB dashboard, enable **Settings → API Key Auth**, then create a key in **API Keys → Create**. Save it as a Windows user environment variable named `CODEX_LB_API_KEY`. RasCode needs to inherit that variable when it starts. [CodexLB API keys](https://soju06.github.io/codex-lb/api-keys/)
+### 2. Check your limits
 
-Install or update the Codex CLI, then merge these settings into `~/.codex/config.toml` on the machine running Codex. On Windows, that is `%USERPROFILE%\.codex\config.toml` by default. If the RasCode Codex instance specifies a `CODEX_HOME`, edit `config.toml` in that directory. Put `model_provider` before the first table header and merge any existing tables. [CodexLB client setup](https://soju06.github.io/codex-lb/client-setup/#codex-cli-ide-extension) · [RasCode Codex settings](./docs/user/providers-codex.md)
+Open **Usage → Limits** in RasCode. The **CodexLB** section appears once the dashboard returns at least one account. If Docker was still starting, click **Refresh limits**.
+
+**You can stop here if you only want to see limits.** This panel works independently of chat routing and needs no proxy API key.
+
+<details>
+<summary><strong>Missing accounts, a custom port or a standalone server?</strong></summary>
+
+RasCode requests `GET /api/accounts` without a dashboard session. If your dashboard requires sign-in, keep it protected and check limits in the dashboard. A proxy API key cannot sign you into the dashboard.
+
+Windows Desktop checks `http://127.0.0.1:2455` by default. For a standalone server, set `RASCODE_CODEX_LB_URL` on the machine running RasCode before startup. For a custom port, update both URLs in the chat configuration too.
+
+| Environment variable               | Effect                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| `RASCODE_CODEX_LB_URL`             | Set a local HTTP or HTTPS origin, for example `http://127.0.0.1:2455`. |
+| `RASCODE_CODEX_LB_ENABLED=false`   | Disable the limits panel integration.                                  |
+| `RASCODE_CODEX_LB_AUTOSTART=false` | Disable Docker and container startup on Windows.                       |
+
+</details>
+
+### 3. Route Codex chats through CodexLB (optional)
+
+1. In CodexLB, enable **Settings → API Key Auth**. Open **API Keys → Create** to [generate a key](https://soju06.github.io/codex-lb/api-keys/).
+2. In RasCode, open **Settings → Providers** and select your [Codex CLI instance](./docs/user/providers-codex.md). Under **Environment → Add variable**, enter `CODEX_LB_API_KEY`, paste the key and keep **Sensitive** enabled.
+3. Edit `%USERPROFILE%\.codex\config.toml` on the machine running Codex. If the instance uses a custom `CODEX_HOME`, edit `config.toml` there. Place `model_provider` above the first table and merge any existing tables.
 
 ```toml
 model_provider = "codex-lb"
 
+[features]
+api_key_model_discovery = true
+
 [model_providers.codex-lb]
+name = "openai"
 base_url = "http://127.0.0.1:2455/backend-api/codex"
 model_catalog_url = "http://127.0.0.1:2455/backend-api/codex/models"
 env_key = "CODEX_LB_API_KEY"
-name = "openai"
-supports_websockets = true
 wire_api = "responses"
+supports_websockets = true
 ```
 
-Restart RasCode, choose **Codex** in the new chat's model picker, and select a model your CodexLB accounts support. If your config pins `model`, make sure that model is available through CodexLB. [CodexLB model discovery](https://soju06.github.io/codex-lb/client-setup/#model-discovery-in-the-codex-app)
+Restart RasCode, start a new thread and choose a model available to your CodexLB accounts. If you also run Codex in a terminal with the same configuration, [set the variable in that environment](https://soju06.github.io/codex-lb/client-setup/#with-api-key-auth) too. Keep the key out of `config.toml` and Git.
 
-### 3. Check limits in RasCode
+## Working in RasCode
 
-Open **Usage → Limits → CodexLB**. RasCode reads the local dashboard at `http://127.0.0.1:2455` by default on Windows Desktop. The limits panel reads `GET /api/accounts` without a dashboard session, so it works with the password-free dashboard in the loopback-only setup above. For an existing dashboard that requires sign-in, keep its authentication settings and use the dashboard to view accounts if the RasCode panel cannot read them.
-
-For a different local port or a standalone RasCode server, set `RASCODE_CODEX_LB_URL` to the CodexLB origin before starting the server. If you also route chats through it, update both URLs in `config.toml`.
-
-| Environment variable               | Purpose                                             |
-| ---------------------------------- | --------------------------------------------------- |
-| `RASCODE_CODEX_LB_URL`             | Loopback HTTP or HTTPS origin for the limits panel. |
-| `RASCODE_CODEX_LB_ENABLED=false`   | Turn off the limits panel integration.              |
-| `RASCODE_CODEX_LB_AUTOSTART=false` | Turn off Docker and container startup on Windows.   |
-
-## Other features
-
-- **Working chats at the top.** On desktop and web, **Working** appears above pinned and active chats. A chat returns to **Active** when it finishes or needs you.
-- **Chats without a project.** Choose **No project** from **New thread** or press `Ctrl+Alt+N` on Windows. RasCode stores the workspace under its data directory, which must be outside a Git checkout for this mode.
-- **More coding agents.** Use Claude Code, OpenCode, and other providers with your existing accounts. Mobile clients can connect to the same RasCode server.
+- **Follow running chats.** On desktop and web, **Working** sits above **Pinned** and **Active**. Ungrouped, unpinned chats return to **Active** when they finish or need your input.
+- **Start without a repository.** Choose **New thread → No project** or press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>N</kbd> on Windows. Keep the RasCode data directory outside Git for this mode.
+- **Switch agents.** Use Codex, Claude Code, OpenCode and other providers with your existing accounts. Mobile clients can connect to the same RasCode server.
 
 ## Run from source
 
-Install Git and Vite+. The repository pins the Node.js version in [`package.json`](./package.json).
+Install Git and [Vite+](https://viteplus.dev/guide/). Vite+ uses the Node.js version pinned in [package.json](./package.json).
 
 ```sh
 git clone -c core.longpaths=true https://github.com/da1loks/RasCode.git
 cd RasCode
 vp install
-vp run dev
+vp run dev:desktop
 ```
 
-Open the pairing URL printed by the dev runner for web. To run the Electron client, use `vp run dev:desktop`. The development guide covers setup and local data directories. [Vite+ setup](https://viteplus.dev/guide/), [RasCode development guide](./docs/operations/00_development.md#first-checkout).
+For the web client, run `vp run dev` and open the pairing URL printed in the terminal. See the [development guide](./docs/operations/00_development.md#first-checkout) for ports and local data directories.
 
 ## Build the Windows installer
 
-On Windows x64, install Rust, Python 3, and Visual Studio Build Tools. [Windows build prerequisites](./docs/operations/00_development.md#windows-installer-prerequisites).
+Follow the [source setup](#run-from-source) through `vp install`. You’ll also need [Rust, Python 3 and Visual Studio Build Tools](./docs/operations/00_development.md#windows-installer-prerequisites). For Windows x64, run these commands in PowerShell.
 
 ```powershell
+rustup target add x86_64-pc-windows-msvc
 vp run dist:desktop:win:x64
 ```
 
-The installer is written to `release/`. Attach it separately when creating a GitHub Release. The inherited release workflows target the upstream repository.
+Find the installer in `release/`. The packaged app uses `~/.rascode` by default. If you use a custom profile, keep `RASCODE_HOME` pointed at the same directory across upgrades to retain your projects, history and settings.
 
-The packaged app uses `~/.rascode` by default. Set `RASCODE_HOME` before launch to reuse a custom data directory across upgrades.
+---
 
-## License and attribution
-
-The source is available under the [MIT License](./LICENSE). RasCode is an independent project with no affiliation with T3 Tools, Inc.
+RasCode is an independent fork of [T3 Code](https://github.com/pingdotgg/t3code) and is unaffiliated with T3 Tools, Inc. The source is available under the [MIT License](./LICENSE).

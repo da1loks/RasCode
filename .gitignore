@@ -9,8 +9,6 @@ apps/*/dist-exe
 infra/*/dist
 .astro
 packages/*/dist
-.env
-.env.local
 build/
 .logs/
 release/
@@ -43,9 +41,17 @@ scripts/.e2e/
 native/**/target/
 node_modules/
 .alchemy/
-*.log
+
+# Local credentials and RasCode profiles
 .env*
 !.env.example
+/.npmrc
+/.claude/settings.local.json
+/.codex/auth.json
+/.rascode/
+/userdata/
+statev2.sqlite*
+!/scripts/fixtures/desktop-launch/statev2.sqlite
 
 # pnpm content-addressable store; never belongs in the repo.
 .pnpm-store/
