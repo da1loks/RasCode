@@ -1,0 +1,22 @@
+{
+  "name": "@rascode/source-control-definitions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./registry": {
+      "types": "./src/registry.ts",
+      "import": "./src/registry.ts"
+    }
+  },
+  "dependencies": {
+    "@rascode/source-control-azure-devops": "workspace:*",
+    "@rascode/source-control-bitbucket": "workspace:*",
+    "@rascode/source-control-core": "workspace:*",
+    "@rascode/source-control-cursor-origin": "workspace:*",
+    "@rascode/source-control-forgejo": "workspace:*",
+    "@rascode/source-control-gitcafe": "workspace:*",
+    "@rascode/source-control-github": "workspace:*",
+    "@rascode/source-control-gitlab": "workspace:*",
+    "@rascode/source-control-tanstack-source": "workspace:*"
+  }
+}

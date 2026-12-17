@@ -1,0 +1,15 @@
+{
+  "name": "@rascode/secret-provider-definitions",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./registry": {
+      "types": "./src/registry.ts",
+      "import": "./src/registry.ts"
+    }
+  },
+  "dependencies": {
+    "@rascode/secret-provider-core": "workspace:*",
+    "@rascode/secret-provider-onepassword": "workspace:*"
+  }
+}

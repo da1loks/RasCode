@@ -1,0 +1,14 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "ARK85ZXQ4Z.com.rascode.app",
+          "ARK85ZXQ4Z.com.rascode.app.preview",
+          "ARK85ZXQ4Z.com.rascode.app.dev"
+        ],
+        "components": [{ "/": "/threads/*" }]
+      }
+    ]
+  }
+}
