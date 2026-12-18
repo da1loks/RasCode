@@ -1,6 +1,19 @@
 # Release Runbook
 
-Unified release workflow: `.github/workflows/release.yml`. Beta is a product label, not a release channel—channels remain `stable` and `nightly` (plus `preview` for maintainer test builds).
+## RasCode Windows releases
+
+The [Windows release workflow](../../.github/workflows/rascode-windows.yml) publishes an unsigned Windows x64 installer for [da1loks/RasCode](https://github.com/da1loks/RasCode/releases). It uses the built-in `GITHUB_TOKEN` and only the publish job has write access. Enable GitHub Actions in the repository and choose one way to release a new stable version.
+
+- **From GitHub** — Open **Actions → RasCode Windows release → Run workflow**, select `main`, and enter a new tag such as `v0.1.17`. The workflow creates the tag on the commit it built after the installer passes verification.
+- **From Git** — Tag the commit you want to ship and push that tag, for example `git tag v0.1.17` followed by `git push origin v0.1.17`. A regular push to `main` does not publish a release.
+
+Use a higher `vX.Y.Z` for each release. The version comes from the tag. The workflow leaves the versions on `main` unchanged and stops if the tag points to another commit.
+
+Check the release for `Rascode-<version>-x64.exe`, its `.blockmap`, `latest.yml` and `SHA256SUMS`. This workflow ships the native Windows app without the WSL runtime. It does not publish CLI packages or deploy web services.
+
+---
+
+The remaining sections describe the upstream T3 Code release process in `.github/workflows/release.yml`. Its release channels are `stable` and `nightly`, with `preview` for maintainer test builds.
 
 ## Channels and triggers
 

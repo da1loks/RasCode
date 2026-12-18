@@ -112,6 +112,8 @@ For the web client, run `vp run dev` and open the pairing URL printed in the ter
 
 ## Build the Windows installer
 
+For a prebuilt installer, check [GitHub Releases](https://github.com/da1loks/RasCode/releases) for `Rascode-<version>-x64.exe`. The [Windows release workflow](./docs/operations/03_release.md#rascode-windows-releases) produces unsigned x64 installers without a bundled WSL runtime.
+
 Follow the [source setup](#run-from-source) through `vp install`. You’ll also need [Rust, Python 3 and Visual Studio Build Tools](./docs/operations/00_development.md#windows-installer-prerequisites). For Windows x64, run these commands in PowerShell.
 
 ```powershell

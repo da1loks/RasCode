@@ -1,0 +1,135 @@
+name: RasCode Windows release
+run-name: RasCode ${{ inputs.tag || github.ref_name }} · Windows x64
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "New version tag to publish from main (e.g. v0.1.17)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rascode-windows-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    if: >-
+      github.repository == 'da1loks/RasCode' &&
+      ((github.event_name == 'push' && !github.event.deleted) ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: windows-2025
+    timeout-minutes: 60
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Validate release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          part='(0|[1-9][0-9]*)'
+          if [[ ! "$TAG" =~ ^v$part\.$part\.$part$ ]]; then
+            echo "::error::Expected a stable version tag like v0.1.17"
+            exit 1
+          fi
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: false
+          run-install: false
+
+      - name: Install desktop build dependencies
+        run: >-
+          vp install --frozen-lockfile
+          --filter=rascode... --filter=@rascode/web...
+          --filter=@rascode/desktop... --filter=@rascode/scripts...
+
+      - name: Build and verify the Windows x64 installer
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+          VERSION: ${{ steps.version.outputs.version }}
+        run: vp run dist:desktop:win:x64 --build-version "$env:VERSION" --verbose
+
+      - name: Upload the installer and updater files
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rascode-windows-${{ github.run_attempt }}
+          path: |
+            release/Rascode-${{ steps.version.outputs.version }}-x64.exe
+            release/Rascode-${{ steps.version.outputs.version }}-x64.exe.blockmap
+            release/latest.yml
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+
+      - name: Verify the update manifest and generate checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          exe="Rascode-${TAG#v}-x64.exe"
+          test -s "$exe"
+          test -s "$exe.blockmap"
+          grep -Fx "version: ${TAG#v}" latest.yml
+          grep -Fx "path: $exe" latest.yml
+          grep -Fx "sha512: $(openssl dgst -sha512 -binary "$exe" | openssl base64 -A)" latest.yml
+          sha256sum "$exe" "$exe.blockmap" latest.yml > SHA256SUMS
+
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          exe="Rascode-${TAG#v}-x64.exe"
+          repo="repos/$GITHUB_REPOSITORY"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            refs=$(gh api "$repo/git/matching-refs/tags/$TAG" --jq '.[].ref')
+            if ! grep -Fxq "refs/tags/$TAG" <<< "$refs"; then
+              gh api --method POST "$repo/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT" --silent
+            fi
+          fi
+          tagged=$(gh api "$repo/commits/tags/$TAG" --jq .sha)
+          if [[ "$tagged" != "$COMMIT" ]]; then
+            echo "::error::The tag points to a different commit than the Windows build."
+            exit 1
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "RasCode $TAG" --generate-notes \
+            --notes "Windows x64 · Download $exe to install RasCode. This build is unsigned." \
+            "$exe" "$exe.blockmap" latest.yml SHA256SUMS
